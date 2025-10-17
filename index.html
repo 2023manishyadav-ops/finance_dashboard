@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HUL vs GCPL Financial Dashboard</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/vanta@latest/dist/vanta.birds.min.js"></script>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Animated Background -->
+    <div id="vanta-bg"></div>
+    
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <div class="header-content">
+                <div class="logo-section">
+                    <h1 class="main-title">
+                        <span class="hul-logo">HUL</span>
+                        <span class="vs-text">vs</span>
+                        <span class="gcpl-logo">GCPL</span>
+                    </h1>
+                    <p class="subtitle">Financial Performance Analysis 2021-2025</p>
+                </div>
+                <div class="header-controls">
+                    <div class="year-selector">
+                        <select id="yearSelect">
+                            <option value="all">All Years</option>
+                            <option value="2025">2025</option>
+                            <option value="2024">2024</option>
+                            <option value="2023">2023</option>
+                            <option value="2022">2022</option>
+                            <option value="2021">2021</option>
+                        </select>
+                    </div>
+                    <div class="export-buttons">
+                        <button class="btn-export" onclick="exportToPDF()">
+                            <i class="fas fa-download"></i> PDF
+                        </button>
+                        <button class="btn-export" onclick="exportToCSV()">
+                            <i class="fas fa-file-csv"></i> CSV
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Executive Summary -->
+    <section class="executive-summary">
+        <div class="container">
+            <h2 class="section-title">Executive Summary</h2>
+            
+            <!-- Health Score Gauge -->
+            <div class="health-score-container">
+                <div class="health-gauge">
+                    <div class="gauge-circle" id="hulHealthGauge">
+                        <div class="gauge-value">87</div>
+                        <div class="gauge-label">HUL Health Score</div>
+                    </div>
+                    <div class="gauge-circle" id="gcplHealthGauge">
+                        <div class="gauge-value">72</div>
+                        <div class="gauge-label">GCPL Health Score</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- KPI Cards Grid -->
+            <div class="kpi-grid">
+                <div class="kpi-card" data-metric="revenue">
+                    <div class="kpi-header">
+                        <h3>Revenue Growth</h3>
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <div class="kpi-values">
+                        <div class="company-value hul">
+                            <span class="value">₹62,288 Cr</span>
+                            <span class="company-name">HUL</span>
+                            <div class="sparkline" id="revenueSparklineHUL"></div>
+                        </div>
+                        <div class="company-value gcpl">
+                            <span class="value">₹45,000 Cr</span>
+                            <span class="company-name">GCPL</span>
+                            <div class="sparkline" id="revenueSparklineGCPL"></div>
+                        </div>
+                    </div>
+                    <div class="kpi-change">
+                        <span class="change-positive">+2.2% YoY</span>
+                    </div>
+                </div>
+
+                <div class="kpi-card" data-metric="profit">
+                    <div class="kpi-header">
+                        <h3>Net Profit</h3>
+                        <i class="fas fa-coins"></i>
+                    </div>
+                    <div class="kpi-values">
+                        <div class="company-value hul">
+                            <span class="value">₹10,679 Cr</span>
+                            <span class="company-name">HUL</span>
+                            <div class="sparkline" id="profitSparklineHUL"></div>
+                        </div>
+                        <div class="company-value gcpl">
+                            <span class="value">₹5,400 Cr</span>
+                            <span class="company-name">GCPL</span>
+                            <div class="sparkline" id="profitSparklineGCPL"></div>
+                        </div>
+                    </div>
+                    <div class="kpi-change">
+                        <span class="change-positive">+3.8% YoY</span>
+                    </div>
+                </div>
+
+                <div class="kpi-card" data-metric="roe">
+                    <div class="kpi-header">
+                        <h3>Return on Equity</h3>
+                        <i class="fas fa-percentage"></i>
+                    </div>
+                    <div class="kpi-values">
+                        <div class="company-value hul">
+                            <span class="value">14.1%</span>
+                            <span class="company-name">HUL</span>
+                            <div class="sparkline" id="roeSparklineHUL"></div>
+                        </div>
+                        <div class="company-value gcpl">
+                            <span class="value">12.8%</span>
+                            <span class="company-name">GCPL</span>
+                            <div class="sparkline" id="roeSparklineGCPL"></div>
+                        </div>
+                    </div>
+                    <div class="kpi-change">
+                        <span class="change-positive">+5.7% YoY</span>
+                    </div>
+                </div>
+
+                <div class="kpi-card" data-metric="liquidity">
+                    <div class="kpi-header">
+                        <h3>Current Ratio</h3>
+                        <i class="fas fa-tint"></i>
+                    </div>
+                    <div class="kpi-values">
+                        <div class="company-value hul">
+                            <span class="value">1.33</span>
+                            <span class="company-name">HUL</span>
+                            <div class="sparkline" id="liquiditySparklineHUL"></div>
+                        </div>
+                        <div class="company-value gcpl">
+                            <span class="value">0.97</span>
+                            <span class="company-name">GCPL</span>
+                            <div class="sparkline" id="liquiditySparklineGCPL"></div>
+                        </div>
+                    </div>
+                    <div class="kpi-change">
+                        <span class="change-negative">-19.5% YoY</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Dashboard Tabs -->
+    <section class="dashboard-tabs">
+        <div class="container">
+            <div class="tab-navigation">
+                <button class="tab-btn active" data-tab="liquidity">
+                    <i class="fas fa-tint"></i> Liquidity
+                </button>
+                <button class="tab-btn" data-tab="solvency">
+                    <i class="fas fa-shield-alt"></i> Solvency
+                </button>
+                <button class="tab-btn" data-tab="profitability">
+                    <i class="fas fa-chart-pie"></i> Profitability
+                </button>
+                <button class="tab-btn" data-tab="efficiency">
+                    <i class="fas fa-sync-alt"></i> Efficiency
+                </button>
+                <button class="tab-btn" data-tab="dupont">
+                    <i class="fas fa-project-diagram"></i> DuPont Analysis
+                </button>
+            </div>
+
+            <!-- Tab Content -->
+            <div class="tab-content">
+                <!-- Liquidity Tab -->
+                <div class="tab-panel active" id="liquidity">
+                    <div class="chart-container">
+                        <div class="chart-header">
+                            <h3>Liquidity Ratios Trend Analysis</h3>
+                            <div class="chart-controls">
+                                <button class="chart-btn active" data-chart="current">Current Ratio</button>
+                                <button class="chart-btn" data-chart="quick">Quick Ratio</button>
+                                <button class="chart-btn" data-chart="cash">Cash Ratio</button>
+                            </div>
+                        </div>
+                        <div class="chart-wrapper">
+                            <div id="liquidityChart" class="main-chart"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="insight-panel">
+                        <h4>Key Insights</h4>
+                        <div class="insight-content">
+                            <div class="insight-item">
+                                <i class="fas fa-arrow-up insight-positive"></i>
+                                <p>HUL maintains superior liquidity position with current ratio of 1.33x vs GCPL's 0.97x in 2025</p>
+                            </div>
+                            <div class="insight-item">
+                                <i class="fas fa-exclamation-triangle insight-warning"></i>
+                                <p>GCPL's liquidity declined significantly in 2023-2024, indicating potential working capital challenges</p>
+                            </div>
+                            <div class="insight-item">
+                                <i class="fas fa-chart-line insight-positive"></i>
+                                <p>Both companies show recovery trends in 2025, suggesting improved cash management</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Solvency Tab -->
+                <div class="tab-panel" id="solvency">
+                    <div class="chart-container">
+                        <div class="chart-header">
+                            <h3>Solvency & Leverage Analysis</h3>
+                            <div class="chart-controls">
+                                <button class="chart-btn active" data-chart="de-equity">Debt-to-Equity</button>
+                                <button class="chart-btn" data-chart="debt-ratio">Debt Ratio</button>
+                                <button class="chart-btn" data-chart="tie">Times Interest Earned</button>
+                            </div>
+                        </div>
+                        <div class="chart-wrapper">
+                            <div id="solvencyChart" class="main-chart"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="insight-panel">
+                        <h4>Key Insights</h4>
+                        <div class="insight-content">
+                            <div class="insight-item">
+                                <i class="fas fa-shield-alt insight-positive"></i>
+                                <p>HUL maintains minimal debt levels with D/E ratio near zero, indicating strong financial stability</p>
+                            </div>
+                            <div class="insight-item">
+                                <i class="fas fa-balance-scale insight-neutral"></i>
+                                <p>GCPL's moderate leverage (D/E: 0.60) provides tax benefits while maintaining financial flexibility</p>
+                            </div>
+                            <div class="insight-item">
+                                <i class="fas fa-chart-line insight-positive"></i>
+                                <p>Both companies exhibit strong interest coverage ratios, ensuring debt service capability</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Profitability Tab -->
+                <div class="tab-panel" id="profitability">
+                    <div class="chart-container">
+                        <div class="chart-header">
+                            <h3>Profitability Metrics Comparison</h3>
+                            <div class="chart-controls">
+                                <button class="chart-btn active" data-chart="gross-margin">Gross Margin</button>
+                                <button class="chart-btn" data-chart="net-margin">Net Margin</button>
+                                <button class="chart-btn" data-chart="roa">Return on Assets</button>
+                            </div>
+                        </div>
+                        <div class="chart-wrapper">
+                            <div id="profitabilityChart" class="main-chart"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="insight-panel">
+                        <h4>Key Insights</h4>
+                        <div class="insight-content">
+                            <div class="insight-item">
+                                <i class="fas fa-trophy insight-positive"></i>
+                                <p>HUL demonstrates superior profitability with 52.3% gross margin vs GCPL's 48% in 2025</p>
+                            </div>
+                            <div class="insight-item">
+                                <i class="fas fa-chart-line insight-positive"></i>
+                                <p>HUL's net margin of 16.7% significantly outperforms GCPL's estimated 12%</p>
+                            </div>
+                            <div class="insight-item">
+                                <i class="fas fa-coins insight-positive"></i>
+                                <p>HUL's ROA of 13.4% reflects efficient asset utilization compared to GCPL's 8.3%</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Efficiency Tab -->
+                <div class="tab-panel" id="efficiency">
+                    <div class="chart-container">
+                        <div class="chart-header">
+                            <h3>Operational Efficiency Analysis</h3>
+                            <div class="chart-controls">
+                                <button class="chart-btn active" data-chart="asset-turnover">Asset Turnover</button>
+                                <button class="chart-btn" data-chart="inventory-turnover">Inventory Turnover</button>
+                            </div>
+                        </div>
+                        <div class="chart-wrapper">
+                            <div id="efficiencyChart" class="main-chart"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="insight-panel">
+                        <h4>Key Insights</h4>
+                        <div class="insight-content">
+                            <div class="insight-item">
+                                <i class="fas fa-sync-alt insight-positive"></i>
+                                <p>HUL's asset turnover of 0.52x indicates efficient use of assets to generate revenue</p>
+                            </div>
+                            <div class="insight-item">
+                                <i class="fas fa-boxes insight-neutral"></i>
+                                <p>Inventory management shows room for improvement in both companies</p>
+                            </div>
+                            <div class="insight-item">
+                                <i class="fas fa-chart-line insight-positive"></i>
+                                <p>Both companies maintain consistent efficiency levels across the analysis period</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- DuPont Tab -->
+                <div class="tab-panel" id="dupont">
+                    <div class="chart-container">
+                        <div class="chart-header">
+                            <h3>DuPont Analysis - ROE Decomposition</h3>
+                            <div class="chart-controls">
+                                <button class="chart-btn active" data-chart="3point">3-Point Analysis</button>
+                                <button class="chart-btn" data-chart="5point">5-Point Analysis</button>
+                            </div>
+                        </div>
+                        <div class="chart-wrapper">
+                            <div id="dupontChart" class="main-chart"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="insight-panel">
+                        <h4>Key Insights</h4>
+                        <div class="insight-content">
+                            <div class="insight-item">
+                                <i class="fas fa-chart-pie insight-positive"></i>
+                                <p>HUL's ROE advantage driven by superior profit margins (16.7% vs 12%)</p>
+                            </div>
+                            <div class="insight-item">
+                                <i class="fas fa-balance-scale insight-neutral"></i>
+                                <p>Both companies show similar asset turnover efficiency levels</p>
+                            </div>
+                            <div class="insight-item">
+                                <i class="fas fa-shield-alt insight-positive"></i>
+                                <p>HUL's conservative leverage strategy provides stability while maintaining strong ROE</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Peer Comparison Section -->
+    <section class="peer-comparison">
+        <div class="container">
+            <h2 class="section-title">Peer Comparison Matrix</h2>
+            
+            <div class="comparison-table">
+                <div class="table-header">
+                    <div class="metric-column">Financial Metric</div>
+                    <div class="company-column hul-header">HUL</div>
+                    <div class="company-column gcpl-header">GCPL</div>
+                    <div class="comparison-column">Winner</div>
+                </div>
+                
+                <div class="table-row">
+                    <div class="metric-name">
+                        <i class="fas fa-chart-line"></i>
+                        Revenue (2025)
+                    </div>
+                    <div class="metric-value hul">₹62,288 Cr</div>
+                    <div class="metric-value gcpl">₹45,000 Cr</div>
+                    <div class="winner hul">HUL</div>
+                </div>
+                
+                <div class="table-row">
+                    <div class="metric-name">
+                        <i class="fas fa-coins"></i>
+                        Net Profit Margin
+                    </div>
+                    <div class="metric-value hul">16.7%</div>
+                    <div class="metric-value gcpl">12.0%</div>
+                    <div class="winner hul">HUL</div>
+                </div>
+                
+                <div class="table-row">
+                    <div class="metric-name">
+                        <i class="fas fa-percentage"></i>
+                        ROE
+                    </div>
+                    <div class="metric-value hul">14.1%</div>
+                    <div class="metric-value gcpl">12.8%</div>
+                    <div class="winner hul">HUL</div>
+                </div>
+                
+                <div class="table-row">
+                    <div class="metric-name">
+                        <i class="fas fa-tint"></i>
+                        Current Ratio
+                    </div>
+                    <div class="metric-value hul">1.33</div>
+                    <div class="metric-value gcpl">0.97</div>
+                    <div class="winner hul">HUL</div>
+                </div>
+                
+                <div class="table-row">
+                    <div class="metric-name">
+                        <i class="fas fa-shield-alt"></i>
+                        Debt-to-Equity
+                    </div>
+                    <div class="metric-value hul">0.00</div>
+                    <div class="metric-value gcpl">0.60</div>
+                    <div class="winner hul">HUL</div>
+                </div>
+            </div>
+            
+            <div class="overall-score">
+                <h3>Overall Performance Score</h3>
+                <div class="score-cards">
+                    <div class="score-card hul-score">
+                        <div class="score-value">87/100</div>
+                        <div class="score-label">HUL</div>
+                        <div class="score-grade">A+</div>
+                    </div>
+                    <div class="score-card gcpl-score">
+                        <div class="score-value">72/100</div>
+                        <div class="score-label">GCPL</div>
+                        <div class="score-grade">B+</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-info">
+                    <p>&copy; 2024 Financial Dashboard Analysis. Data sourced from Moneycontrol.com</p>
+                    <p>Analysis Period: FY 2021-2025 | Currency: INR (Crores)</p>
+                </div>
+                <div class="footer-links">
+                    <a href="#" onclick="showMethodology()">Methodology</a>
+                    <a href="#" onclick="showDisclaimer()">Disclaimer</a>
+                    <a href="#" onclick="showContact()">Contact</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Loading Overlay -->
+    <div id="loadingOverlay" class="loading-overlay">
+        <div class="loading-spinner">
+            <i class="fas fa-chart-line"></i>
+            <p>Loading Financial Data...</p>
+        </div>
+    </div>
+
+    <script src="data.js"></script>
+    <script src="charts.js"></script>
+    <script src="main.js"></script>
+</body>
+</html>
